@@ -75,12 +75,12 @@ require('config.lazy')
 g.user_emmet_leader_key = '<C-Z>'
 
 if vim.g.neovide then
-  local font_size = 10
+  local font_size = 11
   if vim.loop.os_uname().sysname == 'Darwin' then
-    font_size = 13
+    font_size = 14
   end
 
-  vim.o.guifont = string.format("JetBrains Mono:h%d", font_size)
+  vim.o.guifont = string.format("Ioskeley Mono:h%d", font_size)
   vim.g.neovide_position_animation_length = 0
   vim.g.neovide_cursor_animation_length = 0
   vim.g.neovide_scroll_animation_length = 0

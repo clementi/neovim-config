@@ -24,27 +24,34 @@ vim.opt.rtp:prepend(lazypath)
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {
-    -- import your plugins
+    -- { 'mason-org/mason.nvim',
+    --   opts = {}
+    -- },
     { 'airblade/vim-gitgutter' },
     { 'editorconfig/editorconfig-vim' },
     { 'jiangmiao/auto-pairs' },
     { 'tpope/vim-surround' },
     { 'factor/factor.vim' },
+    { 'wavded/vim-stylus' },
+    {
+      'RRethy/base16-nvim',
+      config = function()
+        require('base16-colorscheme').with_config({
+          telescope = true,
+          indentblankline = true,
+          notify = true,
+          ts_rainbow = true,
+          cmp = true,
+          illuminate = true,
+          dapui = true,
+        })
+        vim.cmd.colorscheme 'base16-default-dark'
+      end
+    },
     { 'ibhagwan/fzf-lua',
       dependencies = { 'nvim-tree/nvim-web-devicons' },
       opts = {},
     },
-    -- { 'mistweaverco/kulala.nvim',
-      -- keys = {
-        -- { "<leader>Rs", desc = "Send request" },
-        -- { "<leader>Ra", desc = "Send all requests" },
-        -- { "<leader>Rb", desc = "Open scratchpad" },
-      -- },
-      -- ft = {"http", "rest"},
-      -- opts = {
-        -- global_keymaps = true,
-      -- },
-    -- },
     { 'nvim-lualine/lualine.nvim',
       dependencies = { 
         'nvim-tree/nvim-web-devicons'
@@ -67,70 +74,12 @@ require("lazy").setup({
     {
       'arborist-ts/arborist.nvim',
       config = function()
-        require('arborist').setup()
+        require('arborist').setup({
+          update_cadence = "weekly",
+          ignore = { "stylus" },
+        })
       end
     },
-    -- { 'nvim-treesitter/nvim-treesitter',
-    --   build = ':TSUpdate',
-    --   opts = function(_, opts)
-    --     require("nvim-treesitter.install").prefer_git = true
-    --
-    --     if opts.ensure_installed then
-    --       table.insert(opts.ensure_installed, 'context')
-    --     end
-    --     local parser_configs = require('nvim-treesitter.parsers').get_parser_configs()
-    --
-    --     parser_configs.context = {
-    --       install_info = {
-    --         url = 'https://github.com/pmazaitis/tree-sitter-context',
-    --         files = { 'src/parser.c', 'src/scanner.c' },
-    --         branch = 'main',
-    --         generate_requires_npm = false,
-    --         requires_generate_from_grammar = false,
-    --       },
-    --       filetype = 'context',
-    --     }
-    --   end,
-    --   config = function()
-    --     local configs = require('nvim-treesitter.configs')
-    --
-    --     configs.setup({
-    --       ensure_installed = { 
-    --         'c',
-    --         'context',
-    --         'cpp',
-    --         'css',
-    --         'go',
-    --         'haskell',
-    --         'html',
-    --         'java',
-    --         'javascript',
-    --         'json',
-    --         'jsonc',
-    --         'latex',
-    --         'lua',
-    --         'nu',
-    --         'janet_simple',
-    --         'jinja',
-    --         'python',
-    --         'racket',
-    --         'rust',
-    --         'scala',
-    --         'scheme',
-    --         'typescript',
-    --         'typst',
-    --         'vim',
-    --         'vimdoc',
-    --         'xml',
-    --         'zig',
-    --       },
-    --       sync_install = false,
-    --       highlight = { enable = true },
-    --       indent = { enable = true },
-    --     })
-    --   end
-    -- },
-    -- { 'JoosepAlviste/nvim-ts-context-commentstring' },
     {
       'folke/ts-comments.nvim',
       opts = {},
@@ -138,9 +87,9 @@ require("lazy").setup({
       enabled = vim.fn.has('nvim-0.10.0') == 1,
     },
     { 'romgrk/barbar.nvim' },
-    { 
+    {
       'nvim-neo-tree/neo-tree.nvim',
-      branch = 'v3.x', 
+      branch = 'v3.x',
       dependencies = {
         'nvim-lua/plenary.nvim',
         'MunifTanjim/nui.nvim',
@@ -150,35 +99,94 @@ require("lazy").setup({
     },
     { 'leafgarland/typescript-vim' },
     {
+      'neovim/nvim-lspconfig'
+    },
+    {
+      'saghen/blink.cmp',
+      -- optional: provides snippets for the snippet source
+      -- dependencies = { 'rafamadriz/friendly-snippets' },
+      version = '1.*',
+      ---@module 'blink.cmp'
+      ---@type blink.cmp.Config
+      opts = {
+        -- 'default' (recommended) for mappings similar to built-in completions (C-y to accept)
+        -- 'super-tab' for mappings similar to vscode (tab to accept)
+        -- 'enter' for enter to accept
+        -- 'none' for no mappings
+        --
+        -- All presets have the following mappings:
+        -- C-space: Open menu or open docs if already open
+        -- C-n/C-p or Up/Down: Select next/previous item
+        -- C-e: Hide menu
+        -- C-k: Toggle signature help (if signature.enabled = true)
+        --
+        -- See :h blink-cmp-config-keymap for defining your own keymap
+        keymap = { preset = 'super-tab' },
+
+        appearance = {
+          nerd_font_variant = 'mono'
+        },
+
+        -- (Default) Only show the documentation popup when manually triggered
+        completion = { documentation = { auto_show = false } },
+
+        -- Default list of enabled providers defined so that you can extend it
+        -- elsewhere in your config, without redefining it, due to `opts_extend`
+        sources = {
+          default = { 'lsp', 'path', 'snippets', 'buffer' },
+        },
+
+        -- (Default) Rust fuzzy matcher for typo resistance and significantly better performance
+        -- You may use a lua implementation instead by using `implementation = "lua"` or fallback to the lua implementation,
+        -- when the Rust fuzzy matcher is not available, by using `implementation = "prefer_rust"`
+        --
+        -- See the fuzzy documentation for more information
+        fuzzy = { implementation = "prefer_rust_with_warning" }
+      },
+      opts_extend = { "sources.default" }
+    },
+    {
       'nvim-telescope/telescope.nvim',
       dependencies = {
-        'https://git.myzel394.app/Myzel394/jsonfly.nvim',
+        'nvim-lua/plenary.nvim',
+        { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' }
       },
-      config = function()
-        require('telescope').load_extension('jsonfly')
-      end,
-      keys = {
-        {
-          '<leader>j',
-          '<cmd>Telescope jsonfly<cr>',
-          desc = 'Optn json(fly)',
-          ft = { 'json', 'xml', 'yaml' },
-          mode = 'n',
-        }
-      }
     },
-    { 
-      'catppuccin/nvim', 
-      name = "catppuccin",
+    { 'nkxxll/ghostty-default-style-dark.nvim',
+      lazy = false,
       priority = 1000,
       config = function()
-        require('catppuccin').setup({
-          no_italic = true,
-        })
-      end,
+        require('ghostty-default-style-dark').setup()
+        vim.cmd.colorscheme 'ghostty-default-style-dark'
+      end
     },
-    { 'clementi/ghostty-dark.nvim', priority = 1000, },
+    {
+      'scalameta/nvim-metals',
+      ft = { 'scala', 'sbt', 'java' },
+      opts = function ()
+        local metals_config = require('metals').bare_config()
+        -- metals_config.on_attach = function (client, bufnr)
+        --
+        -- end
+        return metals_config
+      end,
+      config = function (self, metals_config)
+        local nvim_metals_group = vim.api.nvim_create_augroup("nvim-metals", { clear = true })
+        vim.api.nvim_create_autocmd("FileType", {
+          pattern = self.ft,
+          callback = function ()
+            require('metals').initialize_or_attach(metals_config)
+          end,
+          group = nvim_metals_group
+        })
+      end
+    },
     { 'neovimhaskell/haskell-vim' },
+    {
+      'mrcjkb/haskell-tools.nvim',
+      version = '^10',
+      lazy = false,
+    },
     { 'pangloss/vim-javascript' },
     { 'stefanos82/nelua.vim' },
   },
@@ -189,7 +197,17 @@ require("lazy").setup({
   checker = { enabled = false },
 })
 
-vim.cmd.colorscheme 'catppuccin-macchiato'
+vim.lsp.enable('lua_ls')
+vim.lsp.enable('pyright')
+vim.lsp.enable('vtsls')
+
+-- Toggle Neotree
+vim.api.nvim_set_keymap(
+  'n',
+  '<leader>e',
+  [[:Neotree<CR>]],
+  { noremap = true, silent = true }
+)
 
 -- Refresh filetype detection
 vim.api.nvim_set_keymap(
@@ -214,7 +232,7 @@ function _G.open_url_under_cursor()
 
   -- Attempt to extract URL inside parentheses, brackets, or quotes
   local url = word:match("https?://[%w-_%.%?%.:/%+=&]+")
-  
+
   if url then
     local open_cmd
     if vim.fn.has('mac') == 1 then
